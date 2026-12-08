@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OneGov Agent — Autonomous Government Service Orchestrator</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #f4f6f9; color: #1e293b; margin: 0; }
+  .top { background: #0b2545; color: #fff; padding: 18px 28px; border-bottom: 4px solid #c59b27; }
+  .top h1 { margin: 0 0 4px 0; font-size: 20px; }
+  .top p { margin: 0; font-size: 13px; color: #cbd5e1; }
+  .wrap { max-width: 1050px; margin: 20px auto; padding: 0 16px; }
+  .card { background: #fff; border: 1px solid #dbe2ea; border-radius: 6px; padding: 16px 20px; margin-bottom: 16px; }
+  .banner { background: #fffbeb; border: 1px solid #f59e0b; color: #92400e; padding: 10px 14px; border-radius: 4px; font-size: 13px; margin-bottom: 14px; }
+  .nodes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0; }
+  .node { border: 1.5px solid #0b2545; border-radius: 5px; padding: 10px 12px; background: #f8fafc; }
+  .node h4 { margin: 0 0 4px 0; color: #0b2545; font-size: 13px; }
+  .node p { margin: 0; font-size: 12px; color: #475569; }
+  textarea, input[type=text] { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-family: inherit; }
+  button { background: #0b2545; color: #fff; border: none; padding: 9px 16px; border-radius: 4px; cursor: pointer; font-weight: 600; margin-right: 8px; }
+  button.sec { background: #475569; }
+  button.gold { background: #b45309; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th { background: #0b2545; color: #fff; text-align: left; padding: 7px 9px; }
+  td { border-bottom: 1px solid #e2e8f0; padding: 7px 9px; vertical-align: top; }
+  .tag { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: 700; }
+  .Met { background: #dcfce7; color: #166534; }
+  .Missing { background: #fee2e2; color: #991b1b; }
+  .Blocked { background: #fef3c7; color: #92400e; }
+  .unv { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 1px 5px; font-size: 10px; border-radius: 3px; }
+  .audit { font-family: Consolas, monospace; font-size: 11.5px; background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 4px; overflow-x: auto; }
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>OneGov Agent — Autonomous Government Service Orchestrator</h1>
+  <p>Multi-Agency Journey Orchestration (DET · Dubai Municipality · Civil Defense) · Evidence-Grounded · Human-Approved · SHA-256 Audited</p>
+</div>
+<div class="wrap">
+  <div class="banner">
+    <strong>Governance Notice:</strong> All rules in this starter graph carry <code>UNVERIFIED</code> draft fees/SLAs until linked to exact deep agency pages. Nothing is submitted or paid without explicit named human approval.
+  </div>
+
+  <div class="card">
+    <strong>1. Multi-Agency Service Graph ({{ graph.title }})</strong>
+    <div class="nodes">
+      {% for n in graph.nodes %}
+      <div class="node">
+        <h4>{{ n.node_id }}: {{ n.name }}</h4>
+        <p>{{ n.authority }}</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    <label><strong>2. Service Goal (English or Arabic):</strong></label>
+    <textarea id="goal" rows="2" placeholder="e.g., I want to open a specialty café in Dubai..."></textarea>
+    <div style="margin: 10px 0;">
+      <label><strong>3. Applicant Documents (PDF / DOCX / TXT, up to 6):</strong></label><br>
+      <input type="file" id="docs" multiple>
+    </div>
+    <div style="margin: 10px 0;">
+      <label><input type="checkbox" id="consent"> I confirm applicant consent to process uploaded documents (auto-purged after 1 hour).</label>
+    </div>
+    <button onclick="runOrchestrate()">Orchestrate Multi-Agency Journey</button>
+    <button class="sec" onclick="loadSample()">Load Sample Café Journey (3 Docs + Injection Test)</button>
+  </div>
+
+  <div id="output" style="display:none;">
+    <div class="card">
+      <h3>Multi-Agency Checklist &amp; Dependency Graph</h3>
+      <div id="summary"></div>
+      <table>
+        <thead>
+          <tr><th>Node / Rule</th><th>Authority</th><th>Requirement &amp; Quote Evidence</th><th>Status</th><th>Est. Fee (AED)</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Cross-Agency Submission &amp; Fee Payment Gate (GOV-GATE-001)</h3>
+      <p id="gate-msg"></p>
+      <input type="text" id="reviewer" placeholder="Enter Named Human Reviewer (e.g., Jamal Atfeh, Founder)" style="max-width:360px; margin-bottom:8px;"><br>
+      <label><input type="checkbox" id="confirm-gate"> I authorize multi-agency packet submission and estimated fee payment (simulated handoff).</label><br>
+      <label id="quarantine-box" style="display:none; color:#991b1b;"><input type="checkbox" id="override-q"> I have manually inspected the quarantined injection text and clear this upload.</label><br><br>
+      <button class="gold" onclick="approveGate()">Approve &amp; Submit Packet</button>
+      <button id="dl-btn" class="sec" style="display:none;" onclick="downloadPacket()">Download Approved Handoff Packet (.JSON)</button>
+      <p id="approve-status" style="font-weight:600;"></p>
+    </div>
+
+    <div class="card">
+      <h3>Tamper-Evident SHA-256 Audit Chain (<span id="chain-badge"></span>)</h3>
+      <div class="audit" id="audit-log"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentRunId = null;
+let sampleBlobs = [];
+
+async function loadSample() {
+  const res = await fetch('/sample-journey');
+  const data = await res.json();
+  document.getElementById('goal').value = data.goal;
+  document.getElementById('consent').checked = true;
+  sampleBlobs = data.documents.map(d => new File([d.content], d.filename, {type: 'text/plain'}));
+  alert('Loaded sample café goal + 3 sample documents (including 1 hidden prompt-injection test). Click "Orchestrate Multi-Agency Journey".');
+}
+
+async function runOrchestrate() {
+  const fd = new FormData();
+  fd.append('goal', document.getElementById('goal').value);
+  fd.append('consent', document.getElementById('consent').checked ? 'yes' : 'no');
+  const fileInput = document.getElementById('docs');
+  if (fileInput.files.length > 0) {
+    for (const f of fileInput.files) fd.append('documents', f);
+  } else {
+    for (const f of sampleBlobs) fd.append('documents', f);
+  }
+
+  const res = await fetch('/orchestrate', {method: 'POST', body: fd});
+  const data = await res.json();
+  if (!res.ok) { alert(data.error); return; }
+
+  currentRunId = data.run_id;
+  document.getElementById('output').style.display = 'block';
+  const r = data.result;
+  document.getElementById('summary').innerHTML =
+    `<p><strong>Gate Status:</strong> ${r.gate_status} | <strong>Estimated Fees:</strong> AED ${r.total_estimated_fee_aed} | <strong>Critical-Path Timeline:</strong> ${r.critical_path_sla_days} working days <span class="unv">UNVERIFIED DRAFTS</span> | <strong>Quarantined Uploads:</strong> ${r.quarantined ? 'YES (Injection Flagged)' : 'None'}</p>`;
+
+  const tbody = document.getElementById('rows');
+  tbody.innerHTML = '';
+  for (const c of r.checklist) {
+    const ev = c.evidence ? `<br><small style="color:#166534;">Quote: "${c.evidence.quote}"</small>` : (c.status === "Missing" ? `<br><small style="color:#991b1b;">No quote found in uploads</small>` : "");
+    const unv = c.verified ? '' : ` <span class="unv">UNVERIFIED</span>`;
+    const deps = c.unmet_dependencies.length ? `<br><small style="color:#92400e;">Blocked by: ${c.unmet_dependencies.join(', ')}</small>` : '';
+    tbody.innerHTML += `<tr>
+      <td><strong>${c.node_id}</strong><br>${c.rule_id}${unv}</td>
+      <td>${c.authority}</td>
+      <td>${c.requirement}${ev}${deps}</td>
+      <td><span class="tag ${c.status.split(' ')[0]}">${c.status}</span></td>
+      <td>${c.fee_aed}</td>
+    </tr>`;
+  }
+
+  const blockers = [...r.missing_required.map(x => `${x} (missing document)`), ...(r.quarantined ? ["injection quarantine (manual override required)"] : [])];
+  document.getElementById('gate-msg').innerHTML =
+    `Total Estimated Multi-Agency Fees: <strong>AED ${r.total_estimated_fee_aed}</strong> (UNVERIFIED draft schedule). Execution paused at <code>GOV-GATE-001</code>.` +
+    (blockers.length ? `<br><span style="color:#991b1b;"><strong>Active Blockers:</strong> ${blockers.join("; ")}</span>` : "");
+  document.getElementById('quarantine-box').style.display = r.quarantined ? 'block' : 'none';
+  renderAudit(data.audit, data.chain_status);
+}
+
+async function approveGate() {
+  const res = await fetch('/approve', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      run_id: currentRunId,
+      reviewer_name: document.getElementById('reviewer').value,
+      payment_and_submit_confirmed: document.getElementById('confirm-gate').checked,
+      override_quarantine: document.getElementById('override-q').checked
+    })
+  });
+  const data = await res.json();
+  if (!res.ok) { alert(data.error); return; }
+  document.getElementById('approve-status').innerText = `Approved for handoff by ${data.reviewer}.`;
+  document.getElementById('dl-btn').style.display = 'inline-block';
+  renderAudit(data.audit, data.chain_status);
+}
+
+function downloadPacket() { if (currentRunId) window.location.href = `/packet/${currentRunId}`; }
+
+function renderAudit(entries, status) {
+  document.getElementById('chain-badge').innerText = status;
+  document.getElementById('audit-log').innerText = entries.map(e =>
+    `${e.time} | ${e.step} | ${e.actor} | ${e.detail} | hash=${e.hash.slice(0, 16)}...`
+  ).join('\n');
+}
+</script>
+</body>
+</html>
