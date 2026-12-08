@@ -10,6 +10,7 @@ import docx
 import engine
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # 8 MB per request
 GRAPH_PATH = os.path.join("graphs", "dubai_fb.json")
 GRAPH = engine.load_graph(GRAPH_PATH)
 
@@ -25,6 +26,13 @@ def purge_expired():
 
 
 def read_upload(filename: str, raw_bytes: bytes) -> str:
+    try:
+        return _read_upload(filename, raw_bytes)
+    except Exception:
+        raise ValueError(f"{filename}: file unreadable, corrupt or password-protected. Upload an unlocked PDF, DOCX or TXT.")
+
+
+def _read_upload(filename: str, raw_bytes: bytes) -> str:
     low = filename.lower()
     if low.endswith(".pdf"):
         reader = PdfReader(io.BytesIO(raw_bytes))
@@ -114,7 +122,10 @@ def orchestrate():
     for f in files:
         if not f.filename:
             continue
-        txt = read_upload(f.filename, f.read())
+        try:
+            txt = read_upload(f.filename, f.read())
+        except ValueError as e:
+            return jsonify(error=str(e)), 400
         raw_texts[f.filename] = txt
         hits = engine.scan_injection(txt)
         injection_hits[f.filename] = hits
@@ -123,7 +134,8 @@ def orchestrate():
         else:
             log_step("1_DOC_SCAN", "safety_scanner", f"Clean document scanned: {f.filename}")
 
-    doc_only = "\n".join(v for k, v in raw_texts.items() if k != "_goal")
+    # flagged instruction lines are stripped before extraction; the rest of the document is still processed
+    doc_only = "\n".join(engine.strip_injection_lines(v) for k, v in raw_texts.items() if k != "_goal")
     extracted = deterministic_fallback_extract(goal, doc_only)
     ext_mode = "deterministic_quote_extractor"
     log_step("2_EXTRACT", ext_mode, f"Extracted {len(extracted)} candidate fields for quote verification")
@@ -150,6 +162,7 @@ def orchestrate():
 @app.route("/approve", methods=["POST"])
 def approve():
     """Enforces OG-6: submission and fee payment fail without a named human reviewer."""
+    purge_expired()
     data = request.get_json(silent=True) or {}
     run_id = str(data.get("run_id", "")).strip()
     reviewer = engine.sanitize_text(str(data.get("reviewer_name", "")))
@@ -164,6 +177,10 @@ def approve():
         return jsonify(error="Explicit human confirmation checkbox is required."), 400
 
     run = RUNS[run_id]
+    res = run["result"]
+    if res["missing_required"] or res["blocked_rules"]:
+        return jsonify(error="Gate is not ready: required documents are missing or blocked ("
+                       + ", ".join(res["missing_required"] + res["blocked_rules"]) + ")."), 409
     if run["result"]["quarantined"] and not override_quarantine:
         return jsonify(error="Upload contains quarantined prompt-injection text; manual quarantine clearance required."), 409
 
@@ -192,6 +209,7 @@ def approve():
 
 @app.route("/packet/<run_id>")
 def download_packet(run_id: str):
+    purge_expired()
     if run_id not in RUNS:
         return jsonify(error="Run not found or expired."), 404
     run = RUNS[run_id]

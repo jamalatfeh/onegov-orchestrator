@@ -95,6 +95,7 @@
 </div>
 
 <script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let currentRunId = null;
 let sampleBlobs = [];
 
@@ -126,19 +127,19 @@ async function runOrchestrate() {
   document.getElementById('output').style.display = 'block';
   const r = data.result;
   document.getElementById('summary').innerHTML =
-    `<p><strong>Gate Status:</strong> ${r.gate_status} | <strong>Estimated Fees:</strong> AED ${r.total_estimated_fee_aed} | <strong>Critical-Path Timeline:</strong> ${r.critical_path_sla_days} working days <span class="unv">UNVERIFIED DRAFTS</span> | <strong>Quarantined Uploads:</strong> ${r.quarantined ? 'YES (Injection Flagged)' : 'None'}</p>`;
+    `<p><strong>Gate Status:</strong> ${esc(r.gate_status)} | <strong>Estimated Fees:</strong> AED ${r.total_estimated_fee_aed} | <strong>Critical-Path Timeline:</strong> ${r.critical_path_sla_days} working days <span class="unv">UNVERIFIED DRAFTS</span> | <strong>Quarantined Uploads:</strong> ${r.quarantined ? 'YES (Injection Flagged)' : 'None'}</p>`;
 
   const tbody = document.getElementById('rows');
   tbody.innerHTML = '';
   for (const c of r.checklist) {
-    const ev = c.evidence ? `<br><small style="color:#166534;">Quote: "${c.evidence.quote}"</small>` : (c.status === "Missing" ? `<br><small style="color:#991b1b;">No quote found in uploads</small>` : "");
+    const ev = c.evidence ? `<br><small style="color:#166534;">Quote: "${esc(c.evidence.quote)}"</small>` : (c.status === "Missing" ? `<br><small style="color:#991b1b;">No quote found in uploads</small>` : "");
     const unv = c.verified ? '' : ` <span class="unv">UNVERIFIED</span>`;
-    const deps = c.unmet_dependencies.length ? `<br><small style="color:#92400e;">Blocked by: ${c.unmet_dependencies.join(', ')}</small>` : '';
+    const deps = c.unmet_dependencies.length ? `<br><small style="color:#92400e;">Blocked by: ${esc(c.unmet_dependencies.join(', '))}</small>` : '';
     tbody.innerHTML += `<tr>
-      <td><strong>${c.node_id}</strong><br>${c.rule_id}${unv}</td>
-      <td>${c.authority}</td>
-      <td>${c.requirement}${ev}${deps}</td>
-      <td><span class="tag ${c.status.split(' ')[0]}">${c.status}</span></td>
+      <td><strong>${esc(c.node_id)}</strong><br>${esc(c.rule_id)}${unv}</td>
+      <td>${esc(c.authority)}</td>
+      <td>${esc(c.requirement)}${ev}${deps}</td>
+      <td><span class="tag ${c.status.split(' ')[0]}">${esc(c.status)}</span></td>
       <td>${c.fee_aed}</td>
     </tr>`;
   }
@@ -146,7 +147,7 @@ async function runOrchestrate() {
   const blockers = [...r.missing_required.map(x => `${x} (missing document)`), ...(r.quarantined ? ["injection quarantine (manual override required)"] : [])];
   document.getElementById('gate-msg').innerHTML =
     `Total Estimated Multi-Agency Fees: <strong>AED ${r.total_estimated_fee_aed}</strong> (UNVERIFIED draft schedule). Execution paused at <code>GOV-GATE-001</code>.` +
-    (blockers.length ? `<br><span style="color:#991b1b;"><strong>Active Blockers:</strong> ${blockers.join("; ")}</span>` : "");
+    (blockers.length ? `<br><span style="color:#991b1b;"><strong>Active Blockers:</strong> ${esc(blockers.join('; '))}</span>` : "");
   document.getElementById('quarantine-box').style.display = r.quarantined ? 'block' : 'none';
   renderAudit(data.audit, data.chain_status);
 }

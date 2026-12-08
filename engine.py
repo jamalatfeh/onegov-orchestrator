@@ -51,6 +51,9 @@ def validate_graph(graph: dict) -> list[str]:
         for dep in r.get("depends_on", []):
             if dep not in seen_rules:
                 errs.append(f"{r.get('rule_id')}: depends_on unknown rule {dep}")
+    if not errs:
+        try: topo_order(graph.get("rules", []))
+        except ValueError as e: errs.append(f"Graph has a {e}")
     return errs
 
 
@@ -69,6 +72,27 @@ def scan_injection(text: str) -> list[str]:
         if m:
             hits.append(m.group(0))
     return hits
+
+
+def strip_injection_lines(text: str) -> str:
+    """Drop every line that looks like an instruction, so flagged text is never used as evidence."""
+    return "\n".join(l for l in (text or "").splitlines() if not scan_injection(l))
+
+
+def topo_order(rules: list[dict]) -> list[str]:
+    """Rule ids with every dependency before its dependents. Raises ValueError on a cycle."""
+    by_id = {r["rule_id"]: r for r in rules}
+    order, state = [], {}
+    def visit(rid):
+        if state.get(rid) == 2: return
+        if state.get(rid) == 1: raise ValueError(f"dependency cycle at {rid}")
+        state[rid] = 1
+        for d in by_id[rid].get("depends_on", []):
+            if d in by_id: visit(d)
+        state[rid] = 2
+        order.append(rid)
+    for r in rules: visit(r["rule_id"])
+    return order
 
 
 def verify_quote(quote: str, source_text: str) -> bool:
@@ -120,8 +144,10 @@ def evaluate_journey(graph: dict, extracted_fields: dict, raw_texts: dict[str, s
     total_fee_aed = 0
     unverified_rules = []
 
-    for r in graph["rules"]:
-        rid = r["rule_id"]
+    rules_by_id = {r["rule_id"]: r for r in graph["rules"]}
+    items = {}
+    for rid in topo_order(graph["rules"]):
+        r = rules_by_id[rid]
         if not r.get("verified", False):
             unverified_rules.append(rid)
 
@@ -145,7 +171,7 @@ def evaluate_journey(graph: dict, extracted_fields: dict, raw_texts: dict[str, s
         if status in ("Met", "Missing", "Blocked", "To verify"):
             total_fee_aed += fee
 
-        checklist.append({
+        items[rid] = ({
             "rule_id": rid,
             "node_id": r["node_id"],
             "authority": r["authority"],
@@ -160,6 +186,8 @@ def evaluate_journey(graph: dict, extracted_fields: dict, raw_texts: dict[str, s
             "note": r.get("note", ""),
         })
 
+    checklist = [items[r["rule_id"]] for r in graph["rules"]]  # file order for display
+    unverified_rules = [r["rule_id"] for r in graph["rules"] if not r.get("verified", False)]
     quarantined = any(bool(v) for v in injection_hits.values())
     missing_required = [c["rule_id"] for c in checklist if c["status"] == "Missing"]
     blocked_rules = [c["rule_id"] for c in checklist if c["status"] == "Blocked" and c["rule_id"] != "GOV-GATE-001"]

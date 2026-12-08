@@ -37,7 +37,7 @@
       "sla_days": 1,
       "verified": false,
       "source_url": "https://dubai.ae",
-      "last_verified": "2026-12-09",
+      "last_verified": "",
       "note": "UNVERIFIED draft — link exact DET activity code page & confirm fee schedule"
     },
     {
@@ -46,14 +46,16 @@
       "authority": "Dubai Department of Economy and Tourism (DET)",
       "check_type": "document",
       "required": true,
-      "depends_on": ["DET-FB-001"],
+      "depends_on": [
+        "DET-FB-001"
+      ],
       "requirement": "Trade name reservation & DET Initial Approval certificate",
       "doc_key": "trade_name_reserved",
       "fee_aed": 740,
       "sla_days": 1,
       "verified": false,
       "source_url": "https://dubai.ae",
-      "last_verified": "2026-12-09",
+      "last_verified": "",
       "note": "UNVERIFIED draft — link exact DET Initial Approval service page & confirm fee"
     },
     {
@@ -69,7 +71,7 @@
       "sla_days": 1,
       "verified": false,
       "source_url": "https://dubai.ae",
-      "last_verified": "2026-12-09",
+      "last_verified": "",
       "note": "UNVERIFIED draft — link exact DET KYC document checklist page"
     },
     {
@@ -78,14 +80,16 @@
       "authority": "Dubai Municipality — Food Safety Department",
       "check_type": "document",
       "required": true,
-      "depends_on": ["DET-FB-002"],
+      "depends_on": [
+        "DET-FB-002"
+      ],
       "requirement": "Registered Ejari / commercial tenancy contract in zoned F&B premises",
       "doc_key": "ejari_contract",
       "fee_aed": 220,
       "sla_days": 2,
       "verified": false,
       "source_url": "https://dm.gov.ae",
-      "last_verified": "2026-12-09",
+      "last_verified": "",
       "note": "UNVERIFIED draft — depends on DET trade name reservation; confirm Ejari fee"
     },
     {
@@ -94,14 +98,16 @@
       "authority": "Dubai Municipality — Food Safety Department",
       "check_type": "document",
       "required": true,
-      "depends_on": ["DM-FS-001"],
+      "depends_on": [
+        "DM-FS-001"
+      ],
       "requirement": "Kitchen & seating engineering layout plan (food prep, storage, wash areas)",
       "doc_key": "floor_plan",
       "fee_aed": 1500,
       "sla_days": 5,
       "verified": false,
       "source_url": "https://dm.gov.ae",
-      "last_verified": "2026-12-09",
+      "last_verified": "",
       "note": "UNVERIFIED draft fee/SLA — confirm exact square-meter layout review fee on DM portal"
     },
     {
@@ -110,14 +116,16 @@
       "authority": "Dubai Municipality — Food Safety Department",
       "check_type": "document",
       "required": false,
-      "depends_on": ["DM-FS-002"],
+      "depends_on": [
+        "DM-FS-002"
+      ],
       "requirement": "Person-in-Charge (PIC) Food Safety training certificate",
       "doc_key": "pic_certificate",
       "fee_aed": 0,
       "sla_days": 3,
       "verified": false,
       "source_url": "https://dm.gov.ae",
-      "last_verified": "2026-12-09",
+      "last_verified": "",
       "note": "UNVERIFIED optional/post-layout timing — confirm whether PIC certificate can follow layout approval"
     },
     {
@@ -126,14 +134,16 @@
       "authority": "Dubai Civil Defense (DCD)",
       "check_type": "document",
       "required": true,
-      "depends_on": ["DM-FS-001"],
+      "depends_on": [
+        "DM-FS-001"
+      ],
       "requirement": "Fire & life-safety fit-out NOC for commercial kitchen equipment",
       "doc_key": "dcd_noc",
       "fee_aed": 1000,
       "sla_days": 4,
       "verified": false,
       "source_url": "https://dcd.gov.ae",
-      "last_verified": "2026-12-09",
+      "last_verified": "",
       "note": "UNVERIFIED draft fee — confirm with DCD based on kitchen gas/electrical load"
     },
     {
@@ -142,14 +152,21 @@
       "authority": "OneGov Policy Gate",
       "check_type": "gate",
       "required": true,
-      "depends_on": ["DET-FB-001", "DET-FB-002", "DET-FB-003", "DM-FS-001", "DM-FS-002", "DCD-FS-001"],
+      "depends_on": [
+        "DET-FB-001",
+        "DET-FB-002",
+        "DET-FB-003",
+        "DM-FS-001",
+        "DM-FS-002",
+        "DCD-FS-001"
+      ],
       "requirement": "Explicit named human approval before multi-agency submission or fee payment",
       "doc_key": "human_approval",
       "fee_aed": 0,
       "sla_days": 0,
       "verified": false,
       "source_url": "",
-      "last_verified": "2026-12-09",
+      "last_verified": "",
       "note": "Product-level safety policy: no autonomous payment or submission; requires named human reviewer."
     }
   ]
