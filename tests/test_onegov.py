@@ -307,6 +307,10 @@ def test_arabic_goal_orchestration():
     assert resp.status_code == 200
     assert resp.get_json()["chain_valid"] is True
 
+def test_arabic_goal_matches_cafe_activity():
+    ext = app.deterministic_fallback_extract("أريد فتح مقهى مختص في دبي", "")
+    assert "activity_selected" in ext
+    assert ext["activity_selected"]["value"]
 
 def test_pdpl_ttl_purge_removes_expired_runs():
     client = app.app.test_client()

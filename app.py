@@ -49,8 +49,12 @@ def deterministic_fallback_extract(goal: str, combined_text: str) -> dict:
     combined_text = "\n".join(clean_lines)
     """Offline / test extractor grounded strictly in verbatim quotes."""
     out = {}
-    # Check goal for café / coffee shop activity
-    m_act = re.search(r"(caf[eé]|coffee\s+shop|specialty\s+caf[eé])", goal, re.I)
+    # Check goal for café / coffee shop activity (English and Arabic)
+    m_act = re.search(
+        r"(caf[eé]|coffee\s+shop|specialty\s+caf[eé]|مقهى\s+مختص|مقهى|كافيه)",
+        goal,
+        re.I,
+    )
     if m_act:
         out["activity_selected"] = {"value": "Specialty Café / Coffee Shop", "quote": m_act.group(0)}
 
